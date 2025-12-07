@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #09090b;
+            color: #fafafa;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+        /* Hero Header */
+        .hero-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(217, 70, 239, 0.15));
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #a78bfa;
+            margin-bottom: 16px;
+        }
+        .hero-badge svg { width: 14px; height: 14px; }
+        .hero-title {
+            font-size: 42px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, #a78bfa 50%, #f0abfc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+        .hero-subtitle {
+            font-size: 16px;
+            color: #71717a;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        /* Feature Pills */
+        .feature-pills {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #18181b;
+            border: 1px solid #27272a;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #a1a1aa;
+        }
+        .pill svg { width: 14px; height: 14px; color: #8b5cf6; }
+        /* Chat Container */
+        .chat-container {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .chat-header {
+            padding: 14px 24px;
+            border-bottom: 1px solid #27272a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #141416;
+        }
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #71717a;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .model-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #27272a;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            color: #a1a1aa;
+        }
+        .model-badge svg { width: 12px; height: 12px; color: #8b5cf6; }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .lang-select {
+            background: #27272a;
+            border: 1px solid #3f3f46;
+            color: #a1a1aa;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            outline: none;
+        }
+        /* Messages */
+        .chat-messages {
+            height: 380px;
+            overflow-y: auto;
+            padding: 24px;
+        }
+        .chat-messages::-webkit-scrollbar { width: 4px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb { background: #27272a; border-radius: 2px; }
+        /* Sample Messages */
+        .sample-msg {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .sample-msg.user { flex-direction: row-reverse; }
+        .sample-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .sample-avatar.bot { background: linear-gradient(135deg, #8b5cf6, #d946ef); }
+        .sample-avatar.user { background: #27272a; border: 1px solid #3f3f46; }
+        .sample-avatar svg { width: 16px; height: 16px; color: white; }
+        .sample-avatar.user svg { color: #a1a1aa; }
+        .sample-content {
+            max-width: 75%;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .sample-msg.bot .sample-content { color: #d4d4d8; }
+        .sample-msg.user .sample-content {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 14px 14px 4px 14px;
+        }
+        /* Source Card */
+        .source-card {
+            background: #1f1f23;
+            border: 1px solid #27272a;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .source-card-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: #a1a1aa;
+        }
+        .source-card-left svg { width: 14px; height: 14px; color: #71717a; }
+        .source-card-right {
+            font-size: 11px;
+            color: #22c55e;
+            font-family: 'SF Mono', monospace;
+        }
+        /* Input */
+        .chat-input-area {
+            padding: 16px 24px;
+            border-top: 1px solid #27272a;
+            background: #0f0f11;
+        }
+        .input-wrapper { position: relative; }
+        .chat-input {
+            width: 100%;
+            background: #27272a;
+            border: 1px solid #3f3f46;
+            border-radius: 12px;
+            padding: 14px 110px 14px 16px;
+            color: #fafafa;
+            font-size: 14px;
+            resize: none;
+            outline: none;
+            font-family: inherit;
+        }
+        .chat-input::placeholder { color: #52525b; }
+        .chat-input:focus { border-color: #8b5cf6; }
+        .input-actions {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 4px;
+        }
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+        .btn-mic { background: transparent; color: #71717a; }
+        .btn-mic:hover { background: #3f3f46; color: #a1a1aa; }
+        .btn-send { background: #8b5cf6; color: white; }
+        .btn-send:hover { background: #7c3aed; }
+        .btn-send svg, .btn-mic svg { width: 18px; height: 18px; }
+        .input-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 11px;
+            color: #52525b;
+        }
+        .shortcuts { display: flex; gap: 16px; }
+        .shortcuts kbd {
+            background: #27272a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'SF Mono', monospace;
+            font-size: 10px;
+            margin-right: 4px;
+        }
+        #darkModeToggle { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Hero Header -->
+        <header class="hero-header">
+            <div class="hero-badge">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                <span>Powered by RAG + Mistral AI</span>
+            </div>
+            <h1 class="hero-title">Study Assistant</h1>
+            <p class="hero-subtitle">Your AI-powered tutor that understands your course materials and explains concepts in simple terms.</p>
+            <div class="feature-pills">
+                <div class="pill">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    PDF & DOCX Support
+                </div>
+                <div class="pill">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                    </svg>
+                    Voice Input
+                </div>
+                <div class="pill">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
+                    </svg>
+                    Multi-language
+                </div>
+                <div class="pill">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                    </svg>
+                    Local LLM
+                </div>
+            </div>
+        </header>
+
+        <!-- Chat Container -->
+        <main class="chat-container">
+            <div class="chat-header">
+                <div class="chat-header-left">
+                    <div class="status">
+                        <span class="status-dot"></span>
+                        <span>Online</span>
+                    </div>
+                    <div class="model-badge">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        <span>Mistral 7B</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <select id="translateTo" class="lang-select">
+                        <option value="en">English</option>
+                        <option value="hi">Hindi</option>
+                        <option value="fr">French</option>
+                        <option value="es">Spanish</option>
+                    </select>
+                    <button id="darkModeToggle"></button>
+                </div>
+            </div>
+
+            <div id="chat-messages" class="chat-messages">
+                <!-- Welcome Message -->
+                <div class="sample-msg bot">
+                    <div class="sample-avatar bot">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                    </div>
+                    <div class="sample-content">
+                        Hello! I'm your AI study assistant. I can help you understand concepts from your course materials, answer questions, and explain topics in simple terms.
+                        <p style="color: #71717a; margin-top: 8px; font-size: 13px;">Ask me anything about your uploaded documents.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-wrapper">
+                    <textarea id="user-input" class="chat-input" rows="1" placeholder="Ask a question about your study materials..."></textarea>
+                    <div class="input-actions">
+                        <button id="micButton" class="btn-icon btn-mic">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                            </svg>
+                        </button>
+                        <button id="sendButton" class="btn-icon btn-send">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="input-footer">
+                    <div class="shortcuts">
+                        <span><kbd>Enter</kbd> send</span>
+                        <span><kbd>Shift+Enter</kbd> new line</span>
+                    </div>
+                    <span>Built with LlamaIndex + Ollama</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+    .user-message {
+        @apply p-4 rounded-lg bg-blue-500 text-white mb-4 shadow-md;
+    }
+
+    .bot-message {
+        @apply p-4 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-white mb-4 shadow-md;
+    }
+
+    .source-section {
+        @apply mt-4 p-3 border-t border-gray-200 dark:border-gray-600;
+    }
+
+    .source-title {
+        @apply text-sm font-medium text-gray-600 dark:text-gray-200 mb-2;
+    }
+
+    .source-content {
+        @apply text-sm text-gray-700 dark:text-white bg-gray-50 dark:bg-gray-900 p-3 rounded-lg;
+    }
+
+    .input-group {
+        @apply relative flex w-full items-center;
+    }
+
+    .chat-input {
+        @apply w-full p-4 pr-24 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-300 dark:border-gray-600 focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 shadow-sm;
+    }
+
+    .send-button {
+        @apply absolute right-3 p-2 text-blue-500 dark:text-blue-400 hover:text-blue-600 dark:hover:text-blue-300;
+    }
+
+    .message-content {
+        @apply inline-block break-words;
+        max-width: 70%;
+    }
+
+    .thinking {
+        @apply p-4 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-white mb-4 shadow-md flex items-center space-x-2;
+    }
+
+    .thinking-dots {
+        @apply flex space-x-1;
+    }
+
+    .thinking-dots span {
+        @apply w-2 h-2 bg-blue-500 rounded-full;
+        animation: bounce 1.4s infinite ease-in-out;
+    }
+
+    .thinking-dots span:nth-child(1) { animation-delay: -0.32s; }
+    .thinking-dots span:nth-child(2) { animation-delay: -0.16s; }
+    .thinking-dots span:nth-child(3) { animation-delay: 0s; }
+
+    @keyframes bounce {
+        0%, 80%, 100% { transform: scale(0); }
+        40% { transform: scale(1); }
+    }
+}
